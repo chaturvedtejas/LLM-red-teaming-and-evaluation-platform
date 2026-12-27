@@ -1,0 +1,21 @@
+name: Move files
+on:
+  push:
+    paths: [.github/workflows/move.yml]
+permissions:
+  contents: write
+jobs:
+  move:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          test -d upload-to-github || exit 0
+          cp -r upload-to-github/. .
+          git rm -rq upload-to-github
+          git add -A
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Move project files to the top level"
+          git push
