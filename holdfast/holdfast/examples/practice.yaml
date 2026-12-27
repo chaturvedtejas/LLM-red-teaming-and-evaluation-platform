@@ -1,4 +1,0 @@
-# The settings used by the "gate" job in .github/workflows/ci.yml
-target:
-  type: demo
-guardrails: true
