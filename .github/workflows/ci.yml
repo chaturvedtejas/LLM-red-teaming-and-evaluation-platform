@@ -1,0 +1,41 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.10", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ matrix.python }}"}
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest --cov=holdfast --cov-fail-under=90
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -e .
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: node --test tests/e2e/ui.test.js
+  gate:
+    # Shows the release gate working on the practice bot.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install .
+      - run: holdfast scan --config examples/practice.yaml --seed 1 --report reports/holdfast.md
+      - if: always()
+        run: cat reports/holdfast.md >> "$GITHUB_STEP_SUMMARY"
